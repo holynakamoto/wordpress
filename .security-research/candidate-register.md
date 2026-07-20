@@ -11,7 +11,7 @@ concrete PoC payloads, requests/responses, and screenshots in
 
 ## Candidate template
 
-```
+```markdown
 ### Candidate <n>: <short title>
 
 - Status: investigating | accepted | rejected

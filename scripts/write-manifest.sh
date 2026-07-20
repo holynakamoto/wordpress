@@ -32,9 +32,13 @@ command -v docker >/dev/null 2>&1 && DOCKER_VERSION="$(docker --version)"
 
 CONTAINER_CONFIG="(docker not available)"
 if command -v docker >/dev/null 2>&1; then
-  CONTAINER_CONFIG="$(docker ps --filter "label=com.docker.compose.project" --format '{{.Names}}\t{{.Image}}\t{{.Status}}' 2>/dev/null)"
-  if [[ -z "${CONTAINER_CONFIG}" ]]; then
-    CONTAINER_CONFIG="(no containers running)"
+  if docker info >/dev/null 2>&1; then
+    CONTAINER_CONFIG="$(docker ps --filter "label=com.docker.compose.project" --format '{{.Names}}\t{{.Image}}\t{{.Status}}' 2>/dev/null)"
+    if [[ -z "${CONTAINER_CONFIG}" ]]; then
+      CONTAINER_CONFIG="(no containers running)"
+    fi
+  else
+    CONTAINER_CONFIG="(docker daemon not running)"
   fi
 fi
 

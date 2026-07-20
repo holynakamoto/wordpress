@@ -20,6 +20,9 @@ generate_password() {
 
 mkdir -p "$(dirname "${CREDS_FILE}")"
 
+TMP_CREDS_FILE="$(mktemp "${CREDS_FILE}.XXXXXX")"
+trap 'rm -f "${TMP_CREDS_FILE}"' EXIT
+
 {
   echo "# Local Test Credentials"
   echo
@@ -28,7 +31,7 @@ mkdir -p "$(dirname "${CREDS_FILE}")"
   echo "Local-only test accounts for role-based security research. Never reuse"
   echo "these passwords elsewhere. This file is gitignored — never commit it."
   echo
-} > "${CREDS_FILE}"
+} > "${TMP_CREDS_FILE}"
 
 for role in "${ROLES[@]}"; do
   username="researcher-${role}"
@@ -36,8 +39,13 @@ for role in "${ROLES[@]}"; do
   password="$(generate_password)"
 
   echo "Creating ${role} account (${username}) ..."
-  "${LAB_SCRIPT}" cli -- user create "${username}" "${email}" \
-    --role="${role}" --user_pass="${password}"
+  if "${LAB_SCRIPT}" cli -- user create "${username}" "${email}" \
+    --role="${role}" --user_pass="${password}"; then
+    :
+  else
+    echo "  ${username} already exists, updating password instead ..."
+    "${LAB_SCRIPT}" cli -- user update "${username}" --user_pass="${password}"
+  fi
 
   {
     echo "## ${role}"
@@ -46,8 +54,11 @@ for role in "${ROLES[@]}"; do
     echo "- Email: \`${email}\`"
     echo "- Password: \`${password}\`"
     echo
-  } >> "${CREDS_FILE}"
+  } >> "${TMP_CREDS_FILE}"
 done
+
+mv "${TMP_CREDS_FILE}" "${CREDS_FILE}"
+trap - EXIT
 
 echo "All five test accounts created."
 echo "Credentials written to ${CREDS_FILE} (gitignored, local-only)."

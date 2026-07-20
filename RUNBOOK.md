@@ -67,9 +67,15 @@ of the research record.
 
 ## Phase C: Local validation
 
-- Reproduce against a clean installation at the recorded commit
-  (`scripts/lab.sh reset --confirm` then re-run setup, or a fresh
-  `scripts/setup-lab.sh` checkout).
+- Reproduce against a clean installation at the recorded commit. Preserve
+  evidence first, then restore `wordpress-develop` to the exact commit
+  recorded in the manifest with `git -C wordpress-develop checkout
+  <commit>` (or delete `wordpress-develop` and re-run `scripts/setup-lab.sh`
+  followed by the same checkout) — never rely on `scripts/lab.sh reset` or a
+  plain `scripts/setup-lab.sh` rerun alone, since neither pins the source to
+  that commit and either could leave Phase C validating modified source.
+  Once the source is pinned, `scripts/lab.sh reset --confirm` may still be
+  used to reset the containers and database.
 - Use the least privileged attacker account possible (see the test identities
   created in step 4 above).
 - Demonstrate only the minimum impact required to prove the boundary
