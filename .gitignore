@@ -1,0 +1,15 @@
+# defract task orchestration housekeeping
+.defract-worktrees
+.defract/
+
+# WordPress source checkout -- cloned by scripts/setup-lab.sh, never vendored
+/wordpress-develop/
+
+# Security research evidence and credentials -- local-only, never committed
+/.security-research/evidence/
+/.security-research/local-credentials.md
+
+# Docker/npm runtime state
+node_modules/
+npm-debug.log*
+.DS_Store
